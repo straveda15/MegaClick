@@ -1,5 +1,6 @@
 
-import React, { useState } from "react";
+import { useRef, useState } from "react";
+import { submitAssociateForm } from "../lib/api";
 import {
   Mail,
   MapPin,
@@ -70,6 +71,9 @@ const expertiseOptions = [
 ];
 
 const AssociateWithUs = () => {
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState(null);
   const [selectedProfession, setSelectedProfession] = useState("");
   const [selectedState, setSelectedState] = useState("");
   const [expertiseTags, setExpertiseTags] = useState(expertiseOptions);
@@ -96,6 +100,41 @@ const AssociateWithUs = () => {
 
     setCustomExpertise("");
     setShowCustomExpertiseInput(false);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (submittingRef.current) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+    payload.expertise = selectedExpertise;
+    payload.experience_years = Number(payload.experience_years);
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setSubmitMessage(null);
+
+    try {
+      const result = await submitAssociateForm(payload);
+      form.reset();
+      setSelectedProfession("");
+      setSelectedState("");
+      setSelectedExpertise([]);
+      setSubmitMessage({
+        type: "success",
+        text: result.message || "Your interest has been submitted successfully.",
+      });
+    } catch (error) {
+      setSubmitMessage({
+        type: "error",
+        text: error.message || "We could not submit your interest. Please try again.",
+      });
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   // Same scaling pattern as Services:
@@ -514,8 +553,7 @@ text-left
               "
             >
               <form
-                action="send_contact.php"
-                method="post"
+                onSubmit={handleSubmit}
                 aria-label="MegaClick early professional network contact form"
                 id="contactForm"
               >
@@ -906,9 +944,18 @@ text-left
 
                   {/* SUBMIT BUTTON */}
                   <div className="col-span-1 md:col-span-2 w-full">
+                    {submitMessage && (
+                      <p
+                        role={submitMessage.type === "error" ? "alert" : "status"}
+                        className={`mb-4 text-sm font-semibold ${submitMessage.type === "error" ? "text-red-600" : "text-green-700"}`}
+                      >
+                        {submitMessage.text}
+                      </p>
+                    )}
                     <button
                       type="submit"
                       id="contactSubmitBtn"
+                      disabled={isSubmitting}
                       className="
                         w-full
                         min-h-12
@@ -942,7 +989,7 @@ text-left
                       "
                     >
                       <span id="contactSubmitText">
-                        Submit Interest
+                        {isSubmitting ? "Submitting..." : "Submit Interest"}
                       </span>
 
                       <Send
