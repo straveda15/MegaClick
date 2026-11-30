@@ -34,3 +34,26 @@ export async function submitContactForm(payload) {
 
   return data;
 }
+
+/** Submits an Associate With Us application to the public sales endpoint. */
+export async function submitAssociateForm(payload) {
+  let res;
+
+  try {
+    res = await fetch(`${API_BASE}/api/v1/sales/associate-with-us`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error("Could not reach our servers. Please check your connection and try again.");
+  }
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(data.message || "Something went wrong. Please try again.");
+  }
+
+  return data;
+}

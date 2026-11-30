@@ -50,6 +50,25 @@ export const contactUsSchema = Joi.object({
     .optional(),
 });
 
+export const associateWithUsSchema = Joi.object({
+  full_name: Joi.string().trim().min(2).max(100).required(),
+  phone: Joi.string().trim().custom(normalizeIndianPhone).required()
+    .messages({ "string.pattern.base": "Enter a valid 10-digit Indian mobile number." }),
+  email: Joi.string().trim().email({ tlds: { allow: false } }).lowercase().required(),
+  profession: Joi.string().valid(
+    "Chartered Accountant", "Company Secretary", "Advocate", "CMA",
+    "Tax & Compliance Professional", "Startup Advisor"
+  ).required(),
+  firm_name: Joi.string().trim().min(1).max(150).required(),
+  experience_years: Joi.number().integer().min(0).max(80).required(),
+  linkedin_profile: Joi.string().trim().uri({ scheme: ["http", "https"] }).max(500).allow("").optional(),
+  website: Joi.string().trim().uri({ scheme: ["http", "https"] }).max(500).allow("").optional(),
+  pincode: Joi.string().trim().pattern(/^\d{6}$/).required(),
+  city: Joi.string().trim().min(1).max(100).required(),
+  state: Joi.string().trim().min(1).max(100).required(),
+  expertise: Joi.array().items(Joi.string().trim().min(1).max(100)).min(1).max(30).unique().required(),
+}).unknown(false);
+
 export const orderCSVSchema = Joi.object({
     customerName: Joi.string().required(),
     customerEmail: Joi.string().email().optional().allow(''),

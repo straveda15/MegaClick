@@ -4,6 +4,7 @@ import multer from "multer";
 import * as salesIngestController from "../controllers/salesIngest.controller.js";
 import * as salesOrderController from "../controllers/salesOrder.controller.js";
 import * as salesLeadController from "../controllers/salesLead.controller.js";
+import * as associateController from "../controllers/associate.controller.js";
 import * as salesReturnController from "../controllers/salesReturn.controller.js";
 import { authenticateUser, requireSales, requireAdmin, requireSalesManager } from "../../../shared/middleware/auth.middleware.js";
 
@@ -13,6 +14,7 @@ const upload = multer(); // Memory storage for parsing CSV strings
 // --- Public / Website Integration ---
 // This route is called by the website frontend contact form
 router.post("/contact-us", salesLeadController.handleContactUs);
+router.post("/associate-with-us", associateController.handleAssociateWithUs);
 
 // Apply auth and role guard to all internal sales routes
 router.use(authenticateUser, requireSales);
