@@ -37,19 +37,27 @@ const LoginPage = () => {
     setPassword("");
   };
 
-  const handleIdentifierChange = (setter: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    // Only constrain digit-only input to a sane phone length; anything with an
-    // "@" (or other letters, mid-typing) passes through untouched so email
-    // entry never fights the input.
-    setter(looksLikeEmail(raw) || /[a-zA-Z]/.test(raw) ? raw : sanitizeDigits(raw).slice(0, PHONE_LENGTH));
-  };
+  const handleIdentifierChange =
+    (setter: (v: string) => void) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const raw = e.target.value;
+      // Only constrain digit-only input to a sane phone length; anything with an
+      // "@" (or other letters, mid-typing) passes through untouched so email
+      // entry never fights the input.
+      setter(
+        looksLikeEmail(raw) || /[a-zA-Z]/.test(raw)
+          ? raw
+          : sanitizeDigits(raw).slice(0, PHONE_LENGTH),
+      );
+    };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    const identifier = (mode === "admin" ? adminIdentifier : employeeIdentifier).trim();
+    const identifier = (
+      mode === "admin" ? adminIdentifier : employeeIdentifier
+    ).trim();
     if (!identifier) {
       setError("Enter your phone number or email address");
       return;
@@ -72,26 +80,32 @@ const LoginPage = () => {
       await login(credentials, mode);
       navigate("/", { replace: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed. Please try again.");
+      setError(
+        err instanceof Error ? err.message : "Login failed. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const identifier = mode === "admin" ? adminIdentifier : employeeIdentifier;
-  const setIdentifier = mode === "admin" ? setAdminIdentifier : setEmployeeIdentifier;
+  const setIdentifier =
+    mode === "admin" ? setAdminIdentifier : setEmployeeIdentifier;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
       <div className="w-full max-w-sm">
-
         {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary text-primary-foreground text-lg font-bold mb-4">
-            M
-          </div>
+          <img
+            src="/megaclick-icon.png"
+            alt="MegaClick logo"
+            className="h-14 w-auto mx-auto mb-3"
+          />
           <h1 className="text-xl font-bold text-foreground">MegaClick</h1>
-          <p className="text-sm text-muted-foreground mt-1">Sign in to access the dashboard</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Sign in to access the dashboard
+          </p>
         </div>
 
         {/* Mode Toggle */}
@@ -99,10 +113,11 @@ const LoginPage = () => {
           <button
             type="button"
             onClick={() => handleModeSwitch("admin")}
-            className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-md text-sm font-medium transition-colors ${mode === "admin"
+            className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-md text-sm font-medium transition-colors ${
+              mode === "admin"
                 ? "bg-card text-foreground shadow-sm border border-border"
                 : "text-muted-foreground hover:text-foreground"
-              }`}
+            }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             Admin
@@ -110,10 +125,11 @@ const LoginPage = () => {
           <button
             type="button"
             onClick={() => handleModeSwitch("employee")}
-            className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-md text-sm font-medium transition-colors ${mode === "employee"
+            className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-md text-sm font-medium transition-colors ${
+              mode === "employee"
                 ? "bg-card text-foreground shadow-sm border border-border"
                 : "text-muted-foreground hover:text-foreground"
-              }`}
+            }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
             Employee
@@ -123,10 +139,11 @@ const LoginPage = () => {
         {/* Card */}
         <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-
             {/* Phone or email — one field, auto-detected */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Phone or Email</label>
+              <label className="text-sm font-medium text-foreground">
+                Phone or Email
+              </label>
               <input
                 type="text"
                 inputMode="text"
@@ -144,7 +161,9 @@ const LoginPage = () => {
 
             {/* Password (shared) */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-foreground">Password</label>
+              <label className="text-sm font-medium text-foreground">
+                Password
+              </label>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -159,7 +178,11 @@ const LoginPage = () => {
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
